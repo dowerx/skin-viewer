@@ -39,6 +39,7 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const container = containerRef.current;
+    console.log("[ViewerProvider] effect, container =", container);
     if (!container) return;
     const instance = new Viewer(container, {
       onToggleHelp: () => setHelpOpen((open) => !open),

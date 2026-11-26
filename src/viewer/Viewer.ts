@@ -52,6 +52,7 @@ export class Viewer {
     private readonly container: HTMLElement,
     private readonly events: ViewerEvents,
   ) {
+    console.log("[Viewer] constructor, container =", container, "size =", container?.clientWidth, container?.clientHeight);
     this.renderer = new WebGLRenderer({
       antialias: true,
       alpha: true,

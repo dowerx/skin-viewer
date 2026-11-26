@@ -54,6 +54,7 @@ body,
   height: 100%;
   touch-action: none;
   pointer-events: auto;
+  outline: 2px solid #e06c6c;
 }
 
 .panel {

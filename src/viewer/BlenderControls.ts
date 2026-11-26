@@ -84,6 +84,7 @@ export class BlenderControls {
   }
 
   private pointerDown(e: PointerEvent): void {
+    console.log("[BC] pointerdown", e.button, e.pointerType);
     if (e.button === 1) e.preventDefault();
     if (e.pointerType === "touch") {
       e.preventDefault();

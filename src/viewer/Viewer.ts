@@ -202,10 +202,10 @@ export class Viewer {
   }
 
   private resize(): void {
-    const width = this.container.clientWidth;
-    const height = this.container.clientHeight;
-    if (width === 0 || height === 0) return;
-    this.renderer.setSize(width, height);
+    const width = this.container.clientWidth || window.innerWidth || 1;
+    const height = this.container.clientHeight || window.innerHeight || 1;
+    if (width <= 1 || height <= 1) return;
+    this.renderer.setSize(width, height, false);
     this.rig.setViewport(width, height);
     this.requestRender();
   }

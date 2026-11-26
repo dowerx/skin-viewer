@@ -33,6 +33,7 @@ body,
 .app-shell {
   position: fixed;
   inset: 0;
+  pointer-events: none;
 }
 
 .viewport {
@@ -54,7 +55,6 @@ body,
   height: 100%;
   touch-action: none;
   pointer-events: auto;
-  outline: 2px solid #e06c6c;
 }
 
 .panel {
@@ -73,6 +73,7 @@ body,
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
   overflow: hidden;
   z-index: 20;
+  pointer-events: auto;
 }
 
 .panel--collapsed {
@@ -448,6 +449,7 @@ body,
   z-index: 20;
   font-size: 12px;
   max-width: calc(100vw - 340px);
+  pointer-events: auto;
 }
 
 .status-bar-info {
@@ -518,6 +520,7 @@ body,
   justify-content: center;
   z-index: 40;
   padding: 16px;
+  pointer-events: auto;
 }
 
 .help-card {

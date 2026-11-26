@@ -84,7 +84,7 @@ export class BlenderControls {
   }
 
   private pointerDown(e: PointerEvent): void {
-    if (e.target !== this.canvas) return;
+    if (e.button === 1) e.preventDefault();
     if (e.pointerType === "touch") {
       e.preventDefault();
       this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -104,7 +104,7 @@ export class BlenderControls {
     if (!mode) return;
 
     e.preventDefault();
-    this.canvas.setPointerCapture?.(e.pointerId);
+    try { this.canvas.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
     this.drag = { mode, pointerId: e.pointerId };
     this.lastX = e.clientX;
     this.lastY = e.clientY;

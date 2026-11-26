@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   background: "#1b2028",
   transparent: false,
   grid: false,
-  lmbOrbit: false,
+  lmbOrbit: true,
   base: true,
   layers: {
     hat: true,

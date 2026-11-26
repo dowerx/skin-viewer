@@ -223,6 +223,7 @@ export class BlenderControls {
         return;
       }
       case "NumpadDecimal":
+      case "Period":
       case "Home":
         e.preventDefault();
         this.actions.frame();

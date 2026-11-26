@@ -84,6 +84,7 @@ export class BlenderControls {
   }
 
   private pointerDown(e: PointerEvent): void {
+    if (e.target !== this.canvas) return;
     if (e.pointerType === "touch") {
       e.preventDefault();
       this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });

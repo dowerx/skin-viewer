@@ -109,6 +109,29 @@ export function useSkinLoading({ viewer, autoReload, reloadInterval, onUrlLoaded
     [apply],
   );
 
+  const loadPlayer = useCallback(
+    async (name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed) {
+        setError("Enter a player name first.");
+        return;
+      }
+      const url = `https://minotar.net/skin/${encodeURIComponent(trimmed)}`;
+      try {
+        const fetched = await fetchSkin(url);
+        const normalized = normalizeSkin(fetched.image);
+        apply(normalized, `Player: ${trimmed}`, true);
+        hashRef.current = fetched.hash;
+        setActiveUrl(url);
+        setReload({ lastAt: Date.now(), error: null, nextAt: null });
+        onUrlLoaded(url);
+      } catch (e) {
+        setError(messageOf(e));
+      }
+    },
+    [apply, onUrlLoaded],
+  );
+
   const loadFile = useCallback(
     async (file: File) => {
       if (!file.type.startsWith("image/")) {
@@ -220,6 +243,7 @@ export function useSkinLoading({ viewer, autoReload, reloadInterval, onUrlLoaded
     loadFile,
     loadUrl,
     loadSample,
+    loadPlayer,
     reload,
     reloadNow: refresh,
     activeUrl,

@@ -151,6 +151,7 @@ function Workspace() {
         onLoadFile={skinLoading.loadFile}
         onLoadUrl={skinLoading.loadUrl}
         onLoadSample={skinLoading.loadSample}
+        onLoadPlayer={skinLoading.loadPlayer}
         onReloadNow={skinLoading.reloadNow}
         reload={skinLoading.reload}
         activeUrl={skinLoading.activeUrl}

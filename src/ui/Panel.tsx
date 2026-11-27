@@ -20,6 +20,7 @@ export function Panel({
   onLoadFile,
   onLoadUrl,
   onLoadSample,
+  onLoadPlayer,
   onReloadNow,
   reload,
   activeUrl,
@@ -40,6 +41,7 @@ export function Panel({
   onLoadFile: (file: File) => void;
   onLoadUrl: (url: string) => void;
   onLoadSample: (name: SampleName) => void;
+  onLoadPlayer: (name: string) => void;
   onReloadNow: () => void;
   reload: ReloadState;
   activeUrl: string | null;
@@ -88,6 +90,7 @@ export function Panel({
             onLoadFile={onLoadFile}
             onLoadUrl={onLoadUrl}
             onLoadSample={onLoadSample}
+            onLoadPlayer={onLoadPlayer}
             onReloadNow={onReloadNow}
             skin={skin}
             error={error}

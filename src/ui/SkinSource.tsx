@@ -13,6 +13,7 @@ export function SkinSource({
   onLoadFile,
   onLoadUrl,
   onLoadSample,
+  onLoadPlayer,
   onReloadNow,
   skin,
   error,
@@ -27,6 +28,7 @@ export function SkinSource({
   onLoadFile: (file: File) => void;
   onLoadUrl: (url: string) => void;
   onLoadSample: (name: SampleName) => void;
+  onLoadPlayer: (name: string) => void;
   onReloadNow: () => void;
   skin: SkinInfo | null;
   error: string | null;
@@ -36,6 +38,7 @@ export function SkinSource({
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [playerName, setPlayerName] = useState("");
 
   const samples: { name: SampleName; label: string }[] = [
     { name: "steve", label: "Steve" },
@@ -93,6 +96,25 @@ export function SkinSource({
           </button>
         ))}
       </div>
+
+      <form
+        className="url-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onLoadPlayer(playerName);
+        }}
+      >
+        <input
+          type="text"
+          value={playerName}
+          placeholder="Minecraft player name"
+          onChange={(e) => setPlayerName(e.target.value)}
+          aria-label="Minecraft player name"
+        />
+        <Button variant="primary" onClick={() => onLoadPlayer(playerName)}>
+          Load player
+        </Button>
+      </form>
 
       <form className="url-form" onSubmit={submitUrl}>
         <input

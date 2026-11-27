@@ -156,8 +156,8 @@ export class SkinModel {
         la.pivot.rotation.x += 0.4;
         const rl = this.parts.get("rightLeg")!;
         const ll = this.parts.get("leftLeg")!;
-        rl.pivot.position.z += 4.0;
-        ll.pivot.position.z += 4.0;
+        rl.pivot.position.z -= 4.0;
+        ll.pivot.position.z -= 4.0;
         const head = this.parts.get("head")!;
         head.pivot.position.y = 24 - 4.2;
         body.pivot.position.y = 24 - 3.2;

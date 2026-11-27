@@ -35,7 +35,7 @@ export class Viewer {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly rig = new CameraRig();
-  private readonly model = new SkinModel();
+  private readonly model: SkinModel;
   private readonly grid: GridHelper;
   private readonly controls: BlenderControls;
   private readonly resizeObserver: ResizeObserver;
@@ -52,6 +52,7 @@ export class Viewer {
     private readonly container: HTMLElement,
     private readonly events: ViewerEvents,
   ) {
+    this.model = new SkinModel(() => this.requestRender());
     this.renderer = new WebGLRenderer({
       antialias: true,
       alpha: true,

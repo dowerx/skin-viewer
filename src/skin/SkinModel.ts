@@ -8,6 +8,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  TextureLoader,
   type Material,
   type Texture,
 } from "three";
@@ -51,6 +52,8 @@ interface PartObjects {
 export class SkinModel {
   readonly group = new Group();
 
+  private readonly onDirty?: () => void;
+  private readonly textureCache = new Map<string, any>();
   private readonly parts = new Map<PartName, PartObjects>();
   private readonly flatMaterial: MeshBasicMaterial;
   private readonly shadedMaterial: MeshLambertMaterial;
@@ -78,7 +81,8 @@ export class SkinModel {
   };
   private baseVisible = true;
 
-  constructor() {
+  constructor(onDirty?: () => void) {
+    this.onDirty = onDirty;
     this.flatMaterial = new MeshBasicMaterial({ alphaTest: 0.1, side: FrontSide });
     this.shadedMaterial = new MeshLambertMaterial({ alphaTest: 0.1, side: FrontSide });
     this.material = this.flatMaterial;
@@ -157,6 +161,11 @@ export class SkinModel {
     return this.leatherColor;
   }
 
+  private armorTextureUrl(type: ArmorType, layer: 1 | 2): string | null {
+    if (type === "none" || type === "pumpkin" || type === "dragon") return null;
+    return `/armor/${type}_layer_${layer}.png`;
+  }
+
   private armorColor(type: ArmorType): string {
     if (type === "leather") return this.leatherColor;
     switch (type) {
@@ -189,13 +198,36 @@ export class SkinModel {
     }
     this.armorMeshes = [];
 
-    const make = (parent: any, geo: BoxGeometry, offset: [number, number, number], type: ArmorType) => {
+    const make = (
+      parent: any,
+      geo: BoxGeometry,
+      offset: [number, number, number],
+      type: ArmorType,
+      layer: 1 | 2,
+      uv: { u: number; v: number; w: number; h: number; d: number },
+    ) => {
       const color = this.armorColor(type);
       const mat = new MeshBasicMaterial({ color });
       const mesh = new Mesh(geo, mat);
+      applySkinUVs(mesh.geometry, uv.u, uv.v, uv.w, uv.h, uv.d);
       mesh.position.set(...offset);
       parent.add(mesh);
       this.armorMeshes.push(mesh);
+
+      const url = this.armorTextureUrl(type, layer);
+      if (url) {
+        let tex = this.textureCache.get(url);
+        if (!tex) {
+          tex = new TextureLoader().load(url, () => {
+            mat.map = tex;
+            mat.needsUpdate = true;
+            this.onDirty?.();
+          });
+          this.textureCache.set(url, tex);
+        }
+        mat.map = tex;
+        mat.needsUpdate = true;
+      }
     };
 
     const inflate = (w: number, h: number, d: number, pad: number) => new BoxGeometry(w + pad * 2, h + pad * 2, d + pad * 2);
@@ -206,7 +238,7 @@ export class SkinModel {
       const part = this.parts.get("head")!;
       const [w, h, d] = [8, 8, 8];
       const pad = type === "pumpkin" || type === "dragon" ? 0.5 : 0.5;
-      make(part.pivot, inflate(w, h, d, pad), [0, 4, 0], type);
+      make(part.pivot, inflate(w, h, d, pad), [0, 4, 0], type, 1, { u: 0, v: 0, w, h, d });
     }
 
     // Chestplate
@@ -215,13 +247,13 @@ export class SkinModel {
       const pad = 0.25;
       // body
       const body = this.parts.get("body")!;
-      make(body.pivot, inflate(8, 12, 4, pad), [0, 6, 0], type);
+      make(body.pivot, inflate(8, 12, 4, pad), [0, 6, 0], type, 1, { u: 16, v: 16, w: 8, h: 12, d: 4 });
       // arms
       for (const name of ["rightArm", "leftArm"] as const) {
         const part = this.parts.get(name)!;
         const spec = part.spec;
         const [w, , d] = partSize(spec, this.modelType); // height 12
-        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type);
+        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type, 1, { u: spec.slot[0], v: spec.slot[1], w: spec.size[0], h: spec.size[1], d: spec.size[2] });
       }
     }
 
@@ -233,7 +265,7 @@ export class SkinModel {
         const part = this.parts.get(name)!;
         const spec = part.spec;
         const [w, , d] = partSize(spec, this.modelType);
-        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type);
+        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type, 2, { u: spec.slot[0], v: spec.slot[1], w: spec.size[0], h: spec.size[1], d: spec.size[2] });
       }
     }
 
@@ -246,7 +278,7 @@ export class SkinModel {
         const spec = part.spec;
         const [w, , d] = partSize(spec, this.modelType);
         const geo = inflate(w, 4, d, pad);
-        make(part.pivot, geo, [0, -10, 0], type);
+        make(part.pivot, geo, [0, -10, 0], type, 1, { u: spec.slot[0], v: spec.slot[1], w: spec.size[0], h: spec.size[1], d: spec.size[2] });
       }
     }
   }

@@ -209,7 +209,7 @@ export class SkinModel {
       const color = this.armorColor(type);
       const mat = new MeshBasicMaterial({ color });
       const mesh = new Mesh(geo, mat);
-      applySkinUVs(mesh.geometry, uv.u, uv.v, uv.w, uv.h, uv.d);
+      applySkinUVs(mesh.geometry, uv.u, uv.v, uv.w, uv.h, uv.d, 64, 32);
       mesh.position.set(...offset);
       parent.add(mesh);
       this.armorMeshes.push(mesh);
@@ -247,7 +247,7 @@ export class SkinModel {
       const pad = 0.25;
       // body
       const body = this.parts.get("body")!;
-      make(body.pivot, inflate(8, 12, 4, pad), [0, 6, 0], type, 1, { u: 16, v: 16, w: 8, h: 12, d: 4 });
+      make(body.pivot, inflate(8, 12, 4, pad), [0, -6, 0], type, 1, { u: 16, v: 16, w: 8, h: 12, d: 4 });
       // arms
       for (const name of ["rightArm", "leftArm"] as const) {
         const part = this.parts.get(name)!;

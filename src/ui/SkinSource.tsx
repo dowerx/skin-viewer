@@ -38,6 +38,7 @@ export function SkinSource({
   const [dragOver, setDragOver] = useState(false);
 
   const samples: { name: SampleName; label: string }[] = [
+    { name: "steve", label: "Steve" },
     { name: "classic", label: "Classic" },
     { name: "slim", label: "Slim" },
     { name: "legacy", label: "Legacy" },

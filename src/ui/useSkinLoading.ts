@@ -5,7 +5,7 @@ import { normalizeSkin } from "../skin/normalize";
 import { skinImageFromFile, fetchSkin, withCacheBust } from "../skin/skinTexture";
 import { messageOf, shortName, sampleUrl } from "./format";
 
-export type SampleName = "classic" | "slim" | "legacy" | "opaque";
+export type SampleName = "steve" | "classic" | "slim" | "legacy" | "opaque";
 
 export interface SkinInfo {
   name: string;
@@ -90,7 +90,7 @@ export function useSkinLoading({ viewer, autoReload, reloadInterval, onUrlLoaded
     }
     if (startedRef.current) return;
     startedRef.current = true;
-    void loadSample("classic");
+    void loadSample("steve");
   }, [viewer]);
 
   const loadSample = useCallback(

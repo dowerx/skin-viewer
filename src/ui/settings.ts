@@ -34,10 +34,10 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   model: "auto",
-  shading: "flat",
+  shading: "shaded",
   background: "#1b2028",
   transparent: false,
-  grid: false,
+  grid: true,
   lmbOrbit: true,
   base: true,
   layers: {

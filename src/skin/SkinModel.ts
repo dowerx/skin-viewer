@@ -8,6 +8,8 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  NearestFilter,
+  SRGBColorSpace,
   TextureLoader,
   type Material,
   type Texture,
@@ -205,11 +207,12 @@ export class SkinModel {
       type: ArmorType,
       layer: 1 | 2,
       uv: { u: number; v: number; w: number; h: number; d: number },
+      mirror = false,
     ) => {
       const color = this.armorColor(type);
-      const mat = new MeshBasicMaterial({ color });
+      const mat = new MeshBasicMaterial({ color, alphaTest: 0.1, side: FrontSide });
       const mesh = new Mesh(geo, mat);
-      applySkinUVs(mesh.geometry, uv.u, uv.v, uv.w, uv.h, uv.d, 64, 32);
+      applySkinUVs(mesh.geometry, uv.u, uv.v, uv.w, uv.h, uv.d, 64, 32, mirror);
       mesh.position.set(...offset);
       parent.add(mesh);
       this.armorMeshes.push(mesh);
@@ -223,6 +226,10 @@ export class SkinModel {
             mat.needsUpdate = true;
             this.onDirty?.();
           });
+          tex.magFilter = NearestFilter;
+          tex.minFilter = NearestFilter;
+          tex.generateMipmaps = false;
+          tex.colorSpace = SRGBColorSpace;
           this.textureCache.set(url, tex);
         }
         mat.map = tex;
@@ -253,7 +260,10 @@ export class SkinModel {
         const part = this.parts.get(name)!;
         const spec = part.spec;
         const [w, , d] = partSize(spec, this.modelType); // height 12
-        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type, 1, { u: spec.slot[0], v: spec.slot[1], w: spec.size[0], h: spec.size[1], d: spec.size[2] });
+        const mirror = name === "leftArm";
+        const slotU = mirror ? 40 : spec.slot[0];
+        const slotV = mirror ? 16 : spec.slot[1];
+        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type, 1, { u: slotU, v: slotV, w: 4, h: 12, d: 4 }, mirror);
       }
     }
 
@@ -265,7 +275,8 @@ export class SkinModel {
         const part = this.parts.get(name)!;
         const spec = part.spec;
         const [w, , d] = partSize(spec, this.modelType);
-        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type, 2, { u: spec.slot[0], v: spec.slot[1], w: spec.size[0], h: spec.size[1], d: spec.size[2] });
+        const mirror = name === "leftLeg";
+        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type, 2, { u: 0, v: 16, w: 4, h: 12, d: 4 }, mirror);
       }
     }
 
@@ -278,7 +289,8 @@ export class SkinModel {
         const spec = part.spec;
         const [w, , d] = partSize(spec, this.modelType);
         const geo = inflate(w, 4, d, pad);
-        make(part.pivot, geo, [0, -10, 0], type, 1, { u: spec.slot[0], v: spec.slot[1], w: spec.size[0], h: spec.size[1], d: spec.size[2] });
+        const mirror = name === "leftLeg";
+        make(part.pivot, geo, [0, -10, 0], type, 1, { u: 0, v: 16, w: 4, h: 12, d: 4 }, mirror);
       }
     }
   }

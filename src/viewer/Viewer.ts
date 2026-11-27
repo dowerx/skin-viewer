@@ -43,10 +43,14 @@ export class Viewer {
   private texture: Texture | null = null;
   private detected: ModelType = "classic";
   private preference: ModelPreference = "auto";
+  private baseAnimation: AnimationName = "idle";
+  private sneakHeld = false;
 
   private frameHandle = 0;
   private lastTime = 0;
   private disposed = false;
+  private keyDownHandler: ((e: KeyboardEvent) => void) | null = null;
+  private keyUpHandler: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(
     private readonly container: HTMLElement,
@@ -93,6 +97,10 @@ export class Viewer {
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
+    this.keyDownHandler = (e) => this.handleKeyDown(e);
+    this.keyUpHandler = (e) => this.handleKeyUp(e);
+    window.addEventListener("keydown", this.keyDownHandler);
+    window.addEventListener("keyup", this.keyUpHandler);
     this.resize();
     this.requestRender();
   }
@@ -136,8 +144,11 @@ export class Viewer {
   }
 
   setAnimation(name: AnimationName): void {
-    this.model.setAnimation(name);
-    this.requestRender();
+    this.baseAnimation = name;
+    if (!this.sneakHeld) {
+      this.model.setAnimation(name);
+      this.requestRender();
+    }
   }
 
   setArmor(slot: ArmorSlot, type: ArmorType): void {
@@ -193,10 +204,30 @@ export class Viewer {
     this.requestRender();
   }
 
+  private handleKeyDown(e: KeyboardEvent): void {
+    if (e.code !== "ShiftLeft" && e.code !== "ShiftRight") return;
+    const target = e.target as HTMLElement | null;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) return;
+    if (this.sneakHeld) return;
+    this.sneakHeld = true;
+    this.model.setAnimation("sneak");
+    this.requestRender();
+  }
+
+  private handleKeyUp(e: KeyboardEvent): void {
+    if (e.code !== "ShiftLeft" && e.code !== "ShiftRight") return;
+    if (!this.sneakHeld) return;
+    this.sneakHeld = false;
+    this.model.setAnimation(this.baseAnimation);
+    this.requestRender();
+  }
+
   dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.frameHandle);
     this.resizeObserver.disconnect();
+    if (this.keyDownHandler) window.removeEventListener("keydown", this.keyDownHandler);
+    if (this.keyUpHandler) window.removeEventListener("keyup", this.keyUpHandler);
     this.controls.dispose();
     this.model.dispose();
     this.texture?.dispose();

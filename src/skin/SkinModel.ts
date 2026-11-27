@@ -254,7 +254,7 @@ export class SkinModel {
       const pad = 0.25;
       // body
       const body = this.parts.get("body")!;
-      make(body.pivot, inflate(8, 12, 4, pad), [0, -6, 0], type, 1, { u: 16, v: 16, w: 8, h: 12, d: 4 });
+      make(body.pivot, inflate(8, 14, 4, pad), [0, -7, 0], type, 1, { u: 16, v: 16, w: 8, h: 12, d: 4 });
       // arms
       for (const name of ["rightArm", "leftArm"] as const) {
         const part = this.parts.get(name)!;
@@ -263,7 +263,7 @@ export class SkinModel {
         const mirror = name === "leftArm";
         const slotU = mirror ? 40 : spec.slot[0];
         const slotV = mirror ? 16 : spec.slot[1];
-        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type, 1, { u: slotU, v: slotV, w: 4, h: 12, d: 4 }, mirror);
+        make(part.pivot, inflate(w, 13, d, pad), [0, -6.5, 0], type, 1, { u: slotU, v: slotV, w: 4, h: 12, d: 4 }, mirror);
       }
     }
 
@@ -288,9 +288,9 @@ export class SkinModel {
         const part = this.parts.get(name)!;
         const spec = part.spec;
         const [w, , d] = partSize(spec, this.modelType);
-        const geo = inflate(w, 5, d, pad);
+        const geo = inflate(w, 8, d, pad);
         const mirror = name === "leftLeg";
-        make(part.pivot, geo, [0, -10, 0], type, 1, { u: 0, v: 16, w: 4, h: 12, d: 4 }, mirror);
+        make(part.pivot, geo, [0, -8, 0], type, 1, { u: 0, v: 16, w: 4, h: 12, d: 4 }, mirror);
       }
     }
   }

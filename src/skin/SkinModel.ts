@@ -147,25 +147,22 @@ export class SkinModel {
       case "idle":
         break;
       case "sneak": {
+        // Minecraft HumanoidModel crouch pose.
         const body = this.parts.get("body")!;
-        body.pivot.rotation.x = 0.4537860552;
-        body.pivot.position.z = -1.0;
-        body.pivot.position.y = 12 - 2.103677462;
+        body.pivot.rotation.x = 0.5;
+        const ra = this.parts.get("rightArm")!;
+        const la = this.parts.get("leftArm")!;
+        ra.pivot.rotation.x += 0.4;
+        la.pivot.rotation.x += 0.4;
+        const rl = this.parts.get("rightLeg")!;
+        const ll = this.parts.get("leftLeg")!;
+        rl.pivot.position.z += 4.0;
+        ll.pivot.position.z += 4.0;
         const head = this.parts.get("head")!;
-        head.pivot.position.y = 24 - 3.618325234674;
-        const armPosZ = 3.618325234674 - 3.4500310377;
-        const armPosY = 24 - 2.53943318;
-        for (const name of ["rightArm", "leftArm"] as const) {
-          const arm = this.parts.get(name)!;
-          arm.pivot.rotation.x = 0.410367746202;
-          arm.pivot.rotation.z = name === "leftArm" ? 0.1 : -0.1;
-          arm.pivot.position.y = armPosY;
-          arm.pivot.position.z = armPosZ;
-        }
-        for (const name of ["rightLeg", "leftLeg"] as const) {
-          const leg = this.parts.get(name)!;
-          leg.pivot.position.z = -1.5;
-        }
+        head.pivot.position.y -= 4.2;
+        body.pivot.position.y -= 3.2;
+        ra.pivot.position.y -= 3.2;
+        la.pivot.position.y -= 3.2;
         break;
       }
       case "swim": {

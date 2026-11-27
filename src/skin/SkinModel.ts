@@ -159,10 +159,10 @@ export class SkinModel {
         rl.pivot.position.z += 4.0;
         ll.pivot.position.z += 4.0;
         const head = this.parts.get("head")!;
-        head.pivot.position.y -= 4.2;
-        body.pivot.position.y -= 3.2;
-        ra.pivot.position.y -= 3.2;
-        la.pivot.position.y -= 3.2;
+        head.pivot.position.y = 24 - 4.2;
+        body.pivot.position.y = 24 - 3.2;
+        ra.pivot.position.y = 24 - 3.2;
+        la.pivot.position.y = 24 - 3.2;
         break;
       }
       case "swim": {

@@ -47,6 +47,7 @@ function Workspace() {
     if (!viewer) return;
     viewer.setShading(settings.shading);
     viewer.setModelPreference(settings.model);
+    viewer.setAnimation(settings.animation);
     viewer.setProjection(settings.projection);
     viewer.setBackground(settings.transparent ? "transparent" : settings.background);
     viewer.setGrid(settings.grid);

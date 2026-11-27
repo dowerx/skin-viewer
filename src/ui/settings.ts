@@ -2,6 +2,7 @@ import type { LayerName } from "../skin/layout";
 import type { Shading } from "../skin/SkinModel";
 import type { Projection } from "../viewer/CameraRig";
 import type { ModelPreference } from "../viewer/Viewer";
+import type { AnimationName } from "../skin/SkinModel";
 
 export const LAYER_NAMES: readonly LayerName[] = [
   "hat",
@@ -25,6 +26,7 @@ export interface Settings {
   base: boolean;
   layers: Record<LayerName, boolean>;
   projection: Projection;
+  animation: AnimationName;
   lastUrl: string;
   autoReload: boolean;
   reloadInterval: number;
@@ -47,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
     leftPant: true,
   },
   projection: "perspective",
+  animation: "idle",
   lastUrl: "",
   autoReload: false,
   reloadInterval: 60,
@@ -75,6 +78,14 @@ export function loadSettings(): Settings {
       reloadInterval: clampInterval(
         typeof parsed.reloadInterval === "number" ? parsed.reloadInterval : DEFAULT_SETTINGS.reloadInterval,
       ),
+      animation:
+        parsed.animation === "idle" ||
+        parsed.animation === "sneak" ||
+        parsed.animation === "swim" ||
+        parsed.animation === "run" ||
+        parsed.animation === "punch"
+          ? parsed.animation
+          : DEFAULT_SETTINGS.animation,
     };
   } catch {
     return DEFAULT_SETTINGS;

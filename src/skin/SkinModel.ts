@@ -22,6 +22,7 @@ import type { ModelType } from "./types";
 import { applySkinUVs } from "./uv";
 
 export type Shading = "flat" | "shaded";
+export type AnimationName = "idle" | "sneak" | "swim" | "run" | "punch";
 
 interface PartObjects {
   spec: PartSpec;
@@ -43,6 +44,8 @@ export class SkinModel {
   private material: Material;
 
   private modelType: ModelType = "classic";
+  private animation: AnimationName = "idle";
+  private animationTime = 0;
   private readonly layers: Record<LayerName, boolean> = {
     hat: true,
     jacket: true,
@@ -102,6 +105,85 @@ export class SkinModel {
     for (const part of this.parts.values()) part.inner.visible = visible;
   }
 
+  setAnimation(name: AnimationName): void {
+    if (this.animation === name) return;
+    this.animation = name;
+    this.animationTime = 0;
+    this.applyPose();
+  }
+
+  getAnimation(): AnimationName {
+    return this.animation;
+  }
+
+  isAnimating(): boolean {
+    return this.animation === "run" || this.animation === "swim" || this.animation === "punch";
+  }
+
+  update(dt: number): void {
+    if (this.isAnimating()) this.animationTime += dt;
+    this.applyPose();
+  }
+
+  private applyPose(): void {
+    // Reset to bind pose.
+    for (const part of this.parts.values()) {
+      const spec = part.spec;
+      part.pivot.position.set(partPivotX(spec, this.modelType), spec.pivot[1], spec.pivot[2]);
+      part.pivot.rotation.set(0, 0, 0);
+      part.inner.position.set(...spec.offset);
+      part.outer.position.copy(part.inner.position);
+    }
+    this.group.position.set(0, 0, 0);
+    this.group.rotation.set(0, 0, 0);
+
+    const t = this.animationTime;
+    switch (this.animation) {
+      case "idle":
+        break;
+      case "sneak": {
+        this.group.position.y = -4;
+        this.parts.get("body")!.pivot.rotation.x = 0.35;
+        this.parts.get("head")!.pivot.rotation.x = -0.25;
+        this.parts.get("rightArm")!.pivot.rotation.x = 0.4;
+        this.parts.get("leftArm")!.pivot.rotation.x = 0.4;
+        this.parts.get("rightLeg")!.pivot.rotation.x = 0.7;
+        this.parts.get("leftLeg")!.pivot.rotation.x = 0.7;
+        break;
+      }
+      case "swim": {
+        this.group.rotation.x = -Math.PI / 2;
+        this.group.position.y = 8;
+        this.parts.get("rightArm")!.pivot.rotation.x = -1.2;
+        this.parts.get("leftArm")!.pivot.rotation.x = -1.2;
+        const k = Math.sin(t * 4) * 0.4;
+        this.parts.get("rightLeg")!.pivot.rotation.x = k;
+        this.parts.get("leftLeg")!.pivot.rotation.x = -k;
+        break;
+      }
+      case "run": {
+        const s = Math.sin(t * 8);
+        this.group.position.y = Math.abs(s) * 1.5;
+        this.parts.get("rightArm")!.pivot.rotation.x = s * 1.0;
+        this.parts.get("leftArm")!.pivot.rotation.x = -s * 1.0;
+        this.parts.get("rightLeg")!.pivot.rotation.x = -s * 1.0;
+        this.parts.get("leftLeg")!.pivot.rotation.x = s * 1.0;
+        this.parts.get("head")!.pivot.rotation.x = Math.abs(s) * 0.1;
+        break;
+      }
+      case "punch": {
+        const cycle = (t * 2) % 1;
+        let angle = 0;
+        if (cycle < 0.35) angle = -(cycle / 0.35) * 2.6;
+        else angle = -2.6 * (1 - (cycle - 0.35) / 0.65);
+        this.parts.get("rightArm")!.pivot.rotation.x = angle;
+        this.parts.get("body")!.pivot.rotation.y = -0.2 * Math.sin(t * 4);
+        this.parts.get("head")!.pivot.rotation.y = -0.15 * Math.sin(t * 4);
+        break;
+      }
+    }
+  }
+
   getLayerVisibility(): Readonly<Record<LayerName, boolean>> {
     return this.layers;
   }
@@ -130,6 +212,7 @@ export class SkinModel {
     this.parts.clear();
 
     for (const spec of PARTS) this.buildPart(spec);
+    this.applyPose();
   }
 
   private buildPart(spec: PartSpec): void {

@@ -1,4 +1,5 @@
 import type { Settings } from "./settings";
+import type { AnimationName } from "../skin/SkinModel";
 import { Toggle, Segmented, Section, Row } from "./controls";
 
 export function ModelSection({
@@ -54,6 +55,19 @@ export function ModelSection({
       </Row>
       <Row label="LMB orbits">
         <Toggle checked={settings.lmbOrbit} onChange={(value) => patch({ lmbOrbit: value })} />
+      </Row>
+      <Row label="Animation">
+        <Segmented
+          value={settings.animation}
+          options={[
+            ["idle", "Idle"],
+            ["sneak", "Sneak"],
+            ["swim", "Swim"],
+            ["run", "Run"],
+            ["punch", "Punch"],
+          ]}
+          onChange={(value) => patch({ animation: value as AnimationName })}
+        />
       </Row>
     </Section>
   );

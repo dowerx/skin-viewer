@@ -11,7 +11,7 @@ import {
 } from "three";
 import type { LayerName } from "../skin/layout";
 import type { NormalizedSkin } from "../skin/normalize";
-import { SkinModel, type Shading } from "../skin/SkinModel";
+import { SkinModel, type Shading, type AnimationName } from "../skin/SkinModel";
 import { textureFromSkin } from "../skin/skinTexture";
 import type { ModelType } from "../skin/types";
 import { BlenderControls } from "./BlenderControls";
@@ -134,6 +134,11 @@ export class Viewer {
     this.requestRender();
   }
 
+  setAnimation(name: AnimationName): void {
+    this.model.setAnimation(name);
+    this.requestRender();
+  }
+
   setGrid(visible: boolean): void {
     this.grid.visible = visible;
     this.requestRender();
@@ -227,8 +232,10 @@ export class Viewer {
     const dt = Math.min(0.05, Math.max(0, (now - this.lastTime) / 1000));
     this.lastTime = now;
 
-    const animating = this.rig.update(dt);
+    const cameraAnimating = this.rig.update(dt);
+    this.model.update(dt);
+    const modelAnimating = this.model.isAnimating();
     this.renderer.render(this.scene, this.rig.camera);
-    if (animating) this.requestFrame();
+    if (cameraAnimating || modelAnimating) this.requestFrame();
   };
 }

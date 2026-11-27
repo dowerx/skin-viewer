@@ -1,10 +1,19 @@
-import { type ReactNode, type InputHTMLAttributes } from "react";
+import { useState, type ReactNode, type InputHTMLAttributes } from "react";
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children, defaultCollapsed = false }: { title: string; children: ReactNode; defaultCollapsed?: boolean }) {
+  const [collapsed, setCollapsed] = useState(defaultCollapsed);
   return (
     <section className="section">
-      <h3 className="section-title">{title}</h3>
-      <div className="section-body">{children}</div>
+      <button
+        type="button"
+        className="section-title section-title--toggle"
+        onClick={() => setCollapsed((value) => !value)}
+        aria-expanded={!collapsed}
+      >
+        <span>{title}</span>
+        <span className="section-caret">{collapsed ? "▸" : "▾"}</span>
+      </button>
+      {!collapsed ? <div className="section-body">{children}</div> : null}
     </section>
   );
 }

@@ -137,6 +137,25 @@ body,
   font-weight: 600;
 }
 
+.section-title--toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.section-caret {
+  font-size: 10px;
+  color: var(--muted);
+}
+
 .section-body {
   display: flex;
   flex-direction: column;
@@ -167,6 +186,31 @@ body,
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.row-control select {
+  background: #1e232b;
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.row-control select:focus {
+  border-color: var(--accent);
+}
+
+.row-control input[type="color"] {
+  width: 30px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
 }
 
 .row--buttons {

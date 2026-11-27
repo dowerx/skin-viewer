@@ -6,15 +6,15 @@ import type { BufferAttribute } from "three";
 function corners(rect: Rect, size: number) {
   const x1 = rect.x / size;
   const x2 = (rect.x + rect.w) / size;
-  // Plan convention: TL/TR sit at the lower v (image bottom of the rect),
-  // BL/BR at the higher v (image top). See plan.md §3.3.
-  const vLow = 1 - (rect.y + rect.h) / size;
-  const vHigh = 1 - rect.y / size;
+  // Image origin top-left -> three.js UV origin bottom-left: the image top of a
+  // rect maps to the higher v. Matches skinview3d's toFaceVertices convention.
+  const vTop = 1 - rect.y / size;
+  const vBottom = 1 - (rect.y + rect.h) / size;
   return {
-    tl: [x1, vLow] as const,
-    tr: [x2, vLow] as const,
-    bl: [x1, vHigh] as const,
-    br: [x2, vHigh] as const,
+    tl: [x1, vTop] as const,
+    tr: [x2, vTop] as const,
+    bl: [x1, vBottom] as const,
+    br: [x2, vBottom] as const,
   };
 }
 

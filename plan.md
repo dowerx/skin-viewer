@@ -135,8 +135,8 @@ UV corners for a rect `(x, y, w, h)`, with the image origin top-left and three.j
 bottom-left:
 
 ```
-TL = (x,     1 − (y + h)/64)   TR = (x + w, 1 − (y + h)/64)
-BL = (x,     1 − y/64)         BR = (x + w, 1 − y/64)
+TL = (x,     1 − y/64)         TR = (x + w, 1 − y/64)
+BL = (x,     1 − (y + h)/64)   BR = (x + w, 1 − (y + h)/64)
 ```
 
 `BoxGeometry`'s default winding expects, per face: `[TL, TR, BL, BR]` for `+X, −X, +Y, +Z, −Z`

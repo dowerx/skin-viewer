@@ -78,6 +78,29 @@ export function ArmorSection({
           ))}
         </select>
       </Row>
+      <Row label="Set all">
+        <select
+          value="none"
+          onChange={(e) => {
+            const v = e.target.value as Settings["armor"]["helmet"];
+            patch({
+              armor: {
+                helmet: v,
+                chestplate: v,
+                leggings: v,
+                boots: v,
+              },
+            });
+          }}
+        >
+          <option value="none">None</option>
+          {ARMOR_OPTIONS.filter((o) => o.value !== "none").map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </Row>
       <Row label="Leather color">
         <input
           type="color"

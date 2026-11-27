@@ -56,7 +56,6 @@ function Workspace() {
     viewer.setProjection(settings.projection);
     viewer.setBackground(settings.transparent ? "transparent" : settings.background);
     viewer.setGrid(settings.grid);
-    viewer.setLmbOrbit(settings.lmbOrbit);
     viewer.setBaseVisible(settings.base);
     for (const name of Object.keys(settings.layers) as Array<keyof typeof settings.layers>) {
       viewer.setLayer(name, settings.layers[name]);

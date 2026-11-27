@@ -53,9 +53,6 @@ export function ModelSection({
       <Row label="Floor grid">
         <Toggle checked={settings.grid} onChange={(value) => patch({ grid: value })} />
       </Row>
-      <Row label="LMB orbits">
-        <Toggle checked={settings.lmbOrbit} onChange={(value) => patch({ lmbOrbit: value })} />
-      </Row>
       <Row label="Animation">
         <Segmented
           value={settings.animation}

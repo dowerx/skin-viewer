@@ -36,7 +36,6 @@ const NUM_VIEWS = {
  *   2/4/6/8 orbit 15°, Ctrl+2/4/6/8 pan, . or Home to frame.
  */
 export class BlenderControls {
-  private lmbOrbit = false;
   private drag: Drag | null = null;
   private lastX = 0;
   private lastY = 0;
@@ -68,10 +67,6 @@ export class BlenderControls {
     window.addEventListener("keydown", this.onKeyDown);
   }
 
-  setLmbOrbit(enabled: boolean): void {
-    this.lmbOrbit = enabled;
-  }
-
   dispose(): void {
     this.canvas.removeEventListener("pointerdown", this.onPointerDown);
     window.removeEventListener("pointermove", this.onPointerMove);
@@ -92,14 +87,12 @@ export class BlenderControls {
     }
 
     let mode: DragMode | null = null;
-    if (e.button === 1) {
-      mode = e.shiftKey ? "pan" : e.ctrlKey || e.metaKey ? "zoom" : "orbit";
-    } else if (e.button === 0) {
-      if (e.altKey) {
-        mode = e.shiftKey ? "pan" : e.ctrlKey || e.metaKey ? "zoom" : "orbit";
-      } else if (this.lmbOrbit) {
-        mode = "orbit";
-      }
+    if (e.button === 0) {
+      mode = "orbit";
+    } else if (e.button === 2) {
+      mode = "pan";
+    } else if (e.button === 1) {
+      mode = "orbit";
     }
     if (!mode) return;
 

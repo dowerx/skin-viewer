@@ -167,10 +167,6 @@ export class Viewer {
     this.requestRender();
   }
 
-  setLmbOrbit(enabled: boolean): void {
-    this.controls.setLmbOrbit(enabled);
-  }
-
   setProjection(projection: Projection): void {
     this.rig.setProjection(projection);
     this.events.onProjectionChange(projection);

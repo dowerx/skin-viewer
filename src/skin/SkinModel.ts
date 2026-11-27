@@ -149,7 +149,7 @@ export class SkinModel {
       case "sneak": {
         const body = this.parts.get("body")!;
         body.pivot.rotation.x = 0.4537860552;
-        body.pivot.position.z = -2.1244;
+        body.pivot.position.z = -1.0;
         body.pivot.position.y = 12 - 2.103677462;
         const head = this.parts.get("head")!;
         head.pivot.position.y = 24 - 3.618325234674;
@@ -164,7 +164,7 @@ export class SkinModel {
         }
         for (const name of ["rightLeg", "leftLeg"] as const) {
           const leg = this.parts.get(name)!;
-          leg.pivot.position.z = -3.4500310377;
+          leg.pivot.position.z = -1.5;
         }
         break;
       }

@@ -224,6 +224,11 @@ export class SkinModel {
             this.swimLocked = true;
           }
         }
+        if (this.swimLocked) {
+          player.position.y = -5 * 1.3;
+          player.rotation.x = (1.3 * Math.PI) / 2;
+          head.pivot.rotation.x = -Math.PI / 4;
+        }
 
         const qLeft = new Quaternion().copy(leftQuats[i]).slerp(leftQuats[i + 1], p);
         const qRight = new Quaternion().copy(rightQuats[i]).slerp(rightQuats[i + 1], p);

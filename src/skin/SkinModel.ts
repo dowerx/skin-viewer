@@ -288,7 +288,7 @@ export class SkinModel {
         const part = this.parts.get(name)!;
         const spec = part.spec;
         const [w, , d] = partSize(spec, this.modelType);
-        const geo = inflate(w, 4, d, pad);
+        const geo = inflate(w, 5, d, pad);
         const mirror = name === "leftLeg";
         make(part.pivot, geo, [0, -10, 0], type, 1, { u: 0, v: 16, w: 4, h: 12, d: 4 }, mirror);
       }

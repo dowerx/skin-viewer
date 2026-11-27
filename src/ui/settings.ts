@@ -2,7 +2,7 @@ import type { LayerName } from "../skin/layout";
 import type { Shading } from "../skin/SkinModel";
 import type { Projection } from "../viewer/CameraRig";
 import type { ModelPreference } from "../viewer/Viewer";
-import type { AnimationName } from "../skin/SkinModel";
+import type { AnimationName, ArmorSlot, ArmorType } from "../skin/SkinModel";
 
 export const LAYER_NAMES: readonly LayerName[] = [
   "hat",
@@ -27,6 +27,8 @@ export interface Settings {
   layers: Record<LayerName, boolean>;
   projection: Projection;
   animation: AnimationName;
+  armor: Record<ArmorSlot, ArmorType>;
+  leatherColor: string;
   lastUrl: string;
   autoReload: boolean;
   reloadInterval: number;
@@ -50,6 +52,8 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   projection: "perspective",
   animation: "idle",
+  armor: { helmet: "none", chestplate: "none", leggings: "none", boots: "none" },
+  leatherColor: "#a06540",
   lastUrl: "",
   autoReload: false,
   reloadInterval: 60,
@@ -86,6 +90,13 @@ export function loadSettings(): Settings {
         parsed.animation === "punch"
           ? parsed.animation
           : DEFAULT_SETTINGS.animation,
+      armor: {
+        helmet: parsed.armor?.helmet ?? DEFAULT_SETTINGS.armor.helmet,
+        chestplate: parsed.armor?.chestplate ?? DEFAULT_SETTINGS.armor.chestplate,
+        leggings: parsed.armor?.leggings ?? DEFAULT_SETTINGS.armor.leggings,
+        boots: parsed.armor?.boots ?? DEFAULT_SETTINGS.armor.boots,
+      },
+      leatherColor: typeof parsed.leatherColor === "string" ? parsed.leatherColor : DEFAULT_SETTINGS.leatherColor,
     };
   } catch {
     return DEFAULT_SETTINGS;

@@ -48,6 +48,11 @@ function Workspace() {
     viewer.setShading(settings.shading);
     viewer.setModelPreference(settings.model);
     viewer.setAnimation(settings.animation);
+    viewer.setArmor("helmet", settings.armor.helmet);
+    viewer.setArmor("chestplate", settings.armor.chestplate);
+    viewer.setArmor("leggings", settings.armor.leggings);
+    viewer.setArmor("boots", settings.armor.boots);
+    viewer.setLeatherColor(settings.leatherColor);
     viewer.setProjection(settings.projection);
     viewer.setBackground(settings.transparent ? "transparent" : settings.background);
     viewer.setGrid(settings.grid);

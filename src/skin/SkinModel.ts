@@ -25,6 +25,17 @@ import { applySkinUVs } from "./uv";
 
 export type Shading = "flat" | "shaded";
 export type AnimationName = "idle" | "sneak" | "swim" | "run" | "punch";
+export type ArmorSlot = "helmet" | "chestplate" | "leggings" | "boots";
+export type ArmorType =
+  | "none"
+  | "leather"
+  | "iron"
+  | "gold"
+  | "diamond"
+  | "netherite"
+  | "chainmail"
+  | "pumpkin"
+  | "dragon";
 
 interface PartObjects {
   spec: PartSpec;
@@ -49,6 +60,14 @@ export class SkinModel {
   private animation: AnimationName = "idle";
   private animationTime = 0;
   private swimLocked = false;
+  private armor: Record<ArmorSlot, ArmorType> = {
+    helmet: "none",
+    chestplate: "none",
+    leggings: "none",
+    boots: "none",
+  };
+  private leatherColor = "#a06540";
+  private armorMeshes: Mesh[] = [];
   private readonly layers: Record<LayerName, boolean> = {
     hat: true,
     jacket: true,
@@ -118,6 +137,118 @@ export class SkinModel {
 
   getAnimation(): AnimationName {
     return this.animation;
+  }
+
+  setArmor(slot: ArmorSlot, type: ArmorType): void {
+    this.armor[slot] = type;
+    this.buildArmor();
+  }
+
+  getArmor(slot: ArmorSlot): ArmorType {
+    return this.armor[slot];
+  }
+
+  setLeatherColor(color: string): void {
+    this.leatherColor = color;
+    this.buildArmor();
+  }
+
+  getLeatherColor(): string {
+    return this.leatherColor;
+  }
+
+  private armorColor(type: ArmorType): string {
+    if (type === "leather") return this.leatherColor;
+    switch (type) {
+      case "iron":
+        return "#d8d8d8";
+      case "gold":
+        return "#faee4d";
+      case "diamond":
+        return "#6eecd2";
+      case "netherite":
+        return "#443a3b";
+      case "chainmail":
+        return "#9a9a9a";
+      case "pumpkin":
+        return "#c87a2a";
+      case "dragon":
+        return "#2b1a3a";
+      default:
+        return "#ffffff";
+    }
+  }
+
+  private buildArmor(): void {
+    // Remove previous armor meshes.
+    for (const mesh of this.armorMeshes) {
+      mesh.parent?.remove(mesh);
+      mesh.geometry.dispose();
+      if (Array.isArray(mesh.material)) mesh.material.forEach((m) => m.dispose());
+      else mesh.material.dispose();
+    }
+    this.armorMeshes = [];
+
+    const make = (parent: any, geo: BoxGeometry, offset: [number, number, number], type: ArmorType) => {
+      const color = this.armorColor(type);
+      const mat = new MeshBasicMaterial({ color });
+      const mesh = new Mesh(geo, mat);
+      mesh.position.set(...offset);
+      parent.add(mesh);
+      this.armorMeshes.push(mesh);
+    };
+
+    const inflate = (w: number, h: number, d: number, pad: number) => new BoxGeometry(w + pad * 2, h + pad * 2, d + pad * 2);
+
+    // Helmet
+    if (this.armor.helmet !== "none") {
+      const type = this.armor.helmet;
+      const part = this.parts.get("head")!;
+      const [w, h, d] = [8, 8, 8];
+      const pad = type === "pumpkin" || type === "dragon" ? 0.5 : 0.5;
+      make(part.pivot, inflate(w, h, d, pad), [0, 4, 0], type);
+    }
+
+    // Chestplate
+    if (this.armor.chestplate !== "none") {
+      const type = this.armor.chestplate;
+      const pad = 0.25;
+      // body
+      const body = this.parts.get("body")!;
+      make(body.pivot, inflate(8, 12, 4, pad), [0, 6, 0], type);
+      // arms
+      for (const name of ["rightArm", "leftArm"] as const) {
+        const part = this.parts.get(name)!;
+        const spec = part.spec;
+        const [w, , d] = partSize(spec, this.modelType); // height 12
+        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type);
+      }
+    }
+
+    // Leggings
+    if (this.armor.leggings !== "none") {
+      const type = this.armor.leggings;
+      const pad = 0.25;
+      for (const name of ["rightLeg", "leftLeg"] as const) {
+        const part = this.parts.get(name)!;
+        const spec = part.spec;
+        const [w, , d] = partSize(spec, this.modelType);
+        make(part.pivot, inflate(w, 12, d, pad), [0, -6, 0], type);
+      }
+    }
+
+    // Boots
+    if (this.armor.boots !== "none") {
+      const type = this.armor.boots;
+      const pad = 0.25;
+      for (const name of ["rightLeg", "leftLeg"] as const) {
+        const part = this.parts.get(name)!;
+        const spec = part.spec;
+        const [w, , d] = partSize(spec, this.modelType);
+        const geo = inflate(w, 4, d, pad);
+        make(part.pivot, geo, [0, -10, 0], type);
+      }
+    }
   }
 
   isAnimating(): boolean {
@@ -294,6 +425,12 @@ export class SkinModel {
   }
 
   dispose(): void {
+    for (const mesh of this.armorMeshes) {
+      mesh.geometry.dispose();
+      if (Array.isArray(mesh.material)) mesh.material.forEach((m) => m.dispose());
+      else mesh.material.dispose();
+    }
+    this.armorMeshes = [];
     for (const part of this.parts.values()) {
       part.inner.geometry.dispose();
       part.outer.geometry.dispose();
@@ -313,6 +450,7 @@ export class SkinModel {
 
     for (const spec of PARTS) this.buildPart(spec);
     this.applyPose();
+    this.buildArmor();
   }
 
   private buildPart(spec: PartSpec): void {

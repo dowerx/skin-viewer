@@ -11,7 +11,7 @@ import {
 } from "three";
 import type { LayerName } from "../skin/layout";
 import type { NormalizedSkin } from "../skin/normalize";
-import { SkinModel, type Shading, type AnimationName } from "../skin/SkinModel";
+import { SkinModel, type Shading, type AnimationName, type ArmorSlot, type ArmorType } from "../skin/SkinModel";
 import { textureFromSkin } from "../skin/skinTexture";
 import type { ModelType } from "../skin/types";
 import { BlenderControls } from "./BlenderControls";
@@ -136,6 +136,16 @@ export class Viewer {
 
   setAnimation(name: AnimationName): void {
     this.model.setAnimation(name);
+    this.requestRender();
+  }
+
+  setArmor(slot: ArmorSlot, type: ArmorType): void {
+    this.model.setArmor(slot, type);
+    this.requestRender();
+  }
+
+  setLeatherColor(color: string): void {
+    this.model.setLeatherColor(color);
     this.requestRender();
   }
 

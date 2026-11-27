@@ -3,6 +3,7 @@ import type { Settings } from "./settings";
 import type { ModelType } from "../skin/types";
 import { ModelSection } from "./ModelSection";
 import { LayerSection } from "./LayerSection";
+import { ArmorSection } from "./ArmorSection";
 import { ViewSection } from "./ViewSection";
 import { SkinSource } from "./SkinSource";
 import type { SkinInfo, ReloadState } from "./useSkinLoading";
@@ -74,6 +75,7 @@ export function Panel({
         <div className="panel-body">
           <ModelSection settings={settings} patch={patch} detectedModelType={detectedModelType} />
           <LayerSection settings={settings} patch={patch} />
+          <ArmorSection settings={settings} patch={patch} />
           <ViewSection
             patch={patch}
             projection={projection}

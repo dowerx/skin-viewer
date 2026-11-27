@@ -39,10 +39,7 @@ export function SkinSource({
 
   const samples: { name: SampleName; label: string }[] = [
     { name: "steve", label: "Steve" },
-    { name: "classic", label: "Classic" },
-    { name: "slim", label: "Slim" },
-    { name: "legacy", label: "Legacy" },
-    { name: "opaque", label: "Opaque fix" },
+    { name: "alex", label: "Alex" },
   ];
 
   const submitUrl = (event?: React.FormEvent) => {

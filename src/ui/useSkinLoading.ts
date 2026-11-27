@@ -5,7 +5,7 @@ import { normalizeSkin } from "../skin/normalize";
 import { skinImageFromFile, fetchSkin, withCacheBust } from "../skin/skinTexture";
 import { messageOf, shortName, sampleUrl } from "./format";
 
-export type SampleName = "steve" | "classic" | "slim" | "legacy" | "opaque";
+export type SampleName = "steve" | "alex";
 
 export interface SkinInfo {
   name: string;

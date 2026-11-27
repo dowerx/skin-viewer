@@ -149,11 +149,11 @@ export class SkinModel {
       case "sneak": {
         // Minecraft HumanoidModel crouch pose.
         const body = this.parts.get("body")!;
-        body.pivot.rotation.x = -0.5;
+        body.pivot.rotation.x = 0.5;
         const ra = this.parts.get("rightArm")!;
         const la = this.parts.get("leftArm")!;
-        ra.pivot.rotation.x -= 0.4;
-        la.pivot.rotation.x -= 0.4;
+        ra.pivot.rotation.x += 0.4;
+        la.pivot.rotation.x += 0.4;
         const rl = this.parts.get("rightLeg")!;
         const ll = this.parts.get("leftLeg")!;
         rl.pivot.position.z += 4.0;

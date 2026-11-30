@@ -164,7 +164,7 @@ export class SkinModel {
   }
 
   private armorTextureUrl(type: ArmorType, layer: 1 | 2): string | null {
-    if (type === "none" || type === "pumpkin" || type === "dragon") return null;
+    if (type === "none" || type === "dragon") return null;
     return `/armor/${type}_layer_${layer}.png`;
   }
 
@@ -182,7 +182,8 @@ export class SkinModel {
       case "chainmail":
         return "#9a9a9a";
       case "pumpkin":
-        return "#c87a2a";
+        // The texture carries the pumpkin's colours; keep the tint neutral.
+        return "#ffffff";
       case "dragon":
         return "#2b1a3a";
       default:

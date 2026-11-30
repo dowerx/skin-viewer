@@ -25,6 +25,12 @@ import {
 } from "./layout";
 import type { ModelType } from "./types";
 import { applySkinUVs } from "./uv";
+import {
+  createDragonHeadGeometry,
+  DRAGON_HEAD_LAYER_SCALE,
+  DRAGON_HEAD_PIVOT_Y,
+  DRAGON_HEAD_SCALE,
+} from "./dragonHead";
 
 export type Shading = "flat" | "shaded";
 export type AnimationName = "idle" | "sneak" | "swim" | "run" | "punch";
@@ -55,7 +61,7 @@ export class SkinModel {
   readonly group = new Group();
 
   private readonly onDirty?: () => void;
-  private readonly textureCache = new Map<string, any>();
+  private readonly textureCache = new Map<string, Texture>();
   private readonly parts = new Map<PartName, PartObjects>();
   private readonly flatMaterial: MeshBasicMaterial;
   private readonly shadedMaterial: MeshLambertMaterial;
@@ -191,6 +197,19 @@ export class SkinModel {
     }
   }
 
+  private textureFor(url: string): Texture {
+    let texture = this.textureCache.get(url);
+    if (!texture) {
+      texture = new TextureLoader().load(url, () => this.onDirty?.());
+      texture.magFilter = NearestFilter;
+      texture.minFilter = NearestFilter;
+      texture.generateMipmaps = false;
+      texture.colorSpace = SRGBColorSpace;
+      this.textureCache.set(url, texture);
+    }
+    return texture;
+  }
+
   private buildArmor(): void {
     // Remove previous armor meshes.
     for (const mesh of this.armorMeshes) {
@@ -220,20 +239,7 @@ export class SkinModel {
 
       const url = this.armorTextureUrl(type, layer);
       if (url) {
-        let tex = this.textureCache.get(url);
-        if (!tex) {
-          tex = new TextureLoader().load(url, () => {
-            mat.map = tex;
-            mat.needsUpdate = true;
-            this.onDirty?.();
-          });
-          tex.magFilter = NearestFilter;
-          tex.minFilter = NearestFilter;
-          tex.generateMipmaps = false;
-          tex.colorSpace = SRGBColorSpace;
-          this.textureCache.set(url, tex);
-        }
-        mat.map = tex;
+        mat.map = this.textureFor(url);
         mat.needsUpdate = true;
       }
     };
@@ -244,9 +250,13 @@ export class SkinModel {
     if (this.armor.helmet !== "none") {
       const type = this.armor.helmet;
       const part = this.parts.get("head")!;
-      const [w, h, d] = [8, 8, 8];
-      const pad = type === "pumpkin" || type === "dragon" ? 0.5 : 0.5;
-      make(part.pivot, inflate(w, h, d, pad), [0, 4, 0], type, 1, { u: 0, v: 0, w, h, d });
+      if (type === "dragon") {
+        this.buildDragonHead(part.pivot);
+      } else {
+        const [w, h, d] = [8, 8, 8];
+        const pad = 0.5;
+        make(part.pivot, inflate(w, h, d, pad), [0, 4, 0], type, 1, { u: 0, v: 0, w, h, d });
+      }
     }
 
     // Chestplate
@@ -294,6 +304,17 @@ export class SkinModel {
         make(part.pivot, geo, [0, -8, 0], type, 1, { u: 0, v: 16, w: 4, h: 12, d: 4 }, mirror);
       }
     }
+  }
+
+  private buildDragonHead(parent: Group): void {
+    const material = new MeshBasicMaterial({ color: 0xffffff, alphaTest: 0.1, side: FrontSide });
+    material.map = this.textureFor("/armor/dragon.png");
+
+    const mesh = new Mesh(createDragonHeadGeometry(), material);
+    mesh.position.set(0, DRAGON_HEAD_PIVOT_Y, 0);
+    mesh.scale.setScalar(DRAGON_HEAD_SCALE * DRAGON_HEAD_LAYER_SCALE);
+    parent.add(mesh);
+    this.armorMeshes.push(mesh);
   }
 
   isAnimating(): boolean {

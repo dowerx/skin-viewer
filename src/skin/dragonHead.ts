@@ -15,10 +15,13 @@ export const DRAGON_HEAD_SCALE = 0.75;
 export const DRAGON_HEAD_LAYER_SCALE = 1.1875;
 
 /**
- * Vanilla puts the dragon head part at (0, -7.986666, 0). The offset sits
- * outside the part's 0.75 scale, so only the 1.1875 skull-layer scale applies.
+ * Vanilla puts the dragon head part at (0, -7.986666, 0) and then calls
+ * `PartPose.b(0.75)`, which scales the part's position as well as its cuboids
+ * (`gfg.d()` multiplies x/y/z). The resulting offset is then scaled by the
+ * 1.1875 skull layer, so the head rests on the player's shoulders instead of
+ * floating above the head.
  */
-export const DRAGON_HEAD_PIVOT_Y = 7.986666 * DRAGON_HEAD_LAYER_SCALE;
+export const DRAGON_HEAD_PIVOT_Y = 7.986666 * DRAGON_HEAD_SCALE * DRAGON_HEAD_LAYER_SCALE;
 
 /** `DragonHeadModel.setupAnim` opens the jaw by 0.2 rad when the mouth is idle. */
 const JAW_ANGLE = 0.2;
